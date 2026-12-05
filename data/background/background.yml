@@ -1,0 +1,4 @@
+# Chronicle — Site Background (images/videos are auto-discovered from this directory; metadata for rendering)
+baseColorLight: '' # Light-mode base background color (empty = theme default)
+baseColorDark: '' # Dark-mode base background color (empty = theme default)
+layers: []

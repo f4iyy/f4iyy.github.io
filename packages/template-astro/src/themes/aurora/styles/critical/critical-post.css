@@ -1,0 +1,169 @@
+/* ── Critical CSS: Post/article pages ──────────────────────────────
+   Injected alongside critical-base.css on /post/* routes.
+   Covers: article container, title, meta rows, TOC, content body.
+
+   Update in sync with: [lang]/post/[id].astro, styles/post.css. */
+
+/* ── Article container ── */
+.post-detail-container { max-width:1000px; margin:0 auto; padding:2rem 1rem; }
+.post-content {
+  margin:0 max(20px, min(6vw - 10px, 60px));
+  padding-bottom:30vh;
+}
+
+/* ── Header + title ── */
+.post-header { margin-bottom:2rem; border-bottom:1px solid var(--border-color); padding-bottom:1.5rem; }
+.post-title { font-size:2.5rem; font-weight:700; line-height:1.2; margin:0 0 1rem 0; }
+
+/* ── Metadata rows ── */
+.post-meta { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; }
+.meta-item { display:inline-flex; align-items:center; gap:0.4rem; font-size:0.85rem;}
+.meta-item.warning { flex-basis:100%; }
+
+/* ── Post tags ── */
+.post-tags { display:flex; flex-wrap:wrap; gap:0.5rem; margin-top:1rem; flex-basis:100%; }
+.tag { padding:0.25rem 0.75rem; border-radius:1rem; font-size:0.8rem; border:1px solid var(--border-color-blur); }
+
+/* ── Inline TOC ── */
+.toc-inline { padding:10px 14px; margin-bottom:24px; border-radius:10px; }
+.toc-inline .toc-summary { width:100%; padding:0; border:none; color:inherit; background:transparent; display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:0; transition:margin-bottom .25s ease; }
+.toc-inline.open .toc-summary { margin-bottom:8px; }
+.toc-inline .toc-title { display:inline-flex; align-items:center; gap:8px; font-weight:600; font-variation-settings:'wght' 600; }
+.toc-inline .toc-icon { width:18px; height:18px; flex:0 0 auto; }
+.toc-inline .toc-toggle-icon { width:16px; height:16px; flex:0 0 auto; transform:rotate(-90deg); display:inline-flex; align-items:center; justify-content:center; }
+.toc-inline.open .toc-toggle-icon { transform:rotate(0deg); }
+.toc-inline[open] .toc-body-wrap { grid-template-rows:1fr; }
+.toc-body-wrap { display:grid; grid-template-rows:0fr; transition:grid-template-rows 0.2s; }
+.toc-body { overflow:hidden; min-height:0; }
+
+/* ── Content body ── */
+.post-body {
+  line-height:1.7; font-size:1rem;
+  /* content-visibility deliberately REMOVED (was `auto` + contain-intrinsic-size
+     auto 6000px). On desktop the post-body's estimated height (6000px) expands
+     to the real height (~8-15k px) when it first renders; whenever that happens
+     after FCP it shifts every line below the fold → CLS ~0.59, seen ~50% of
+     runs (FCP-vs-expansion race). Removing it keeps CLS flat (~0.08, mostly
+     font-swap which the subset/fallback work already mitigates) at the cost of
+     ~500ms Style & Layout on very long posts — the pre-CV behavior. */
+}
+
+/* ── Post nav (back link) ── */
+.post-nav { margin-bottom:2rem; }
+
+/* CollectionNav 样式由 collections 插件的 critical 注入
+   （styles/critical/collection-nav.css）——插件禁用不注入 */
+
+/* Headings: the async sheet sets `margin: 1rem 0 1.2rem 0` on every level.
+   Critical used to set only margin-top, so the UA default margin-bottom
+   (0.83em ≈ 23–37px, font-size dependent) applied until the sheet landed and
+   then collapsed to 19.2px — the last measurable CLS on long articles. */
+.chr-md h1, .chr-md h2, .chr-md h3, .chr-md h4, .chr-md h5, .chr-md h6 { margin: 1rem 0 1.2rem 0; line-height: 1.3; font-weight: 600; }
+.chr-md h1 { font-size: 2rem; padding-bottom: 0.5rem; margin-top: 2.5rem;}
+.chr-md h2 { font-size: 1.75rem; margin-top: 2.2rem;}
+.chr-md h3 { font-size: 1.5rem; margin-top: 1.8rem;}
+.chr-md h4 { font-size: 1.3rem; margin-top: 1.6rem;}
+.chr-md h5 { font-size: 1.15rem; margin-top: 1.4rem;}
+.chr-md h6 { font-size: 1rem; margin-top: 1.2rem; color: var(--app-text-sec); letter-spacing: 0.02em;}
+
+/* Code blocks own their margins through .code-chunk-container; the async sheet
+   resets the inner <pre> to 0, so critical must too (13.5px per block). */
+.chr-md pre { margin: 0; }
+
+/* ── Code chunk chrome ──
+   The header/toolbar/footer are server-rendered. Until chronicle-markdown.css
+   lands they render with UA defaults: a grey padded button at body size (the
+   "huge copy button"), the character counter at body font-size, and — because
+   .success-icon is only hidden by the async sheet — both copy icons (46px).
+   These are the layout declarations from §9, mirrored so the first frame is
+   already the final one. */
+.chr-md .code-chunk-container { display:flex; flex-direction:column; border:1px solid var(--border-color); border-radius:8px; overflow:hidden; margin:8px 0; }
+.chr-md .editor-header { width:100%; max-width:100%; box-sizing:border-box; padding:.2rem 1rem; display:flex; flex-direction:row; justify-content:space-between; align-items:center; flex-shrink:0; font-size:.92rem; }
+.chr-md .toolbar { display:flex; flex-direction:row; gap:.2rem; min-height:22px; align-items:center; justify-content:flex-end; }
+.chr-md .icon-btn { background:transparent; border:none; padding:.2rem .3rem; border-radius:4px; font-size:1rem; height:100%; display:flex; align-items:center; }
+.chr-md .icon-btn .success-icon { display:none; }
+.chr-md .language-label { font-size:.91em; padding:0 .2em; white-space:nowrap; }
+.chr-md .editor-wrapper { display:flex; overflow:auto; width:100%; }
+.chr-md .editor-content { flex:1; position:relative; overflow:hidden; }
+.chr-md .editor-footer { padding:.1rem 1rem .2rem 1rem; font-size:.75rem; display:flex; justify-content:space-between; flex-shrink:0; }
+
+/* ── Prose block geometry ──
+   The async sheet owns colour and detail; these are the layout declarations it
+   also sets, mirrored so its arrival only repaints. Without them every p/ul/
+   blockquote changed height by 1–2px when the sheet landed, and the tiny deltas
+   accumulated into a ~40px shift further down the article (CLS ~0.18). */
+.chr-md p { margin-top:0; margin-bottom:1.2rem; line-height:1.7; }
+.chr-md ul, .chr-md ol { margin-top:0; margin-bottom:1.2rem; padding-left:2rem; }
+.chr-md li { margin:0.6rem 0; line-height:1.4; }
+.chr-md blockquote { margin:1.75rem 0; padding:0 1.15rem; border-left:2px solid var(--border-color); }
+.chr-md table { width:100%; border-collapse:separate; border-spacing:0; box-sizing:border-box; margin:1.8rem 0; border:1px solid var(--border-color); border-radius:0.5rem; overflow:hidden; }
+
+/* ── Mobile (≤768px) ── */
+@media (max-width:768px) {
+  .post-detail-container { padding:1rem 0.5rem; }
+  .post-title { font-size:2rem; }
+  .post-meta { grid-template-columns:repeat(3,auto); }
+  .meta-item:not(.warning) .meta-label { display:none; }
+  .post-nav { margin-bottom:0.5rem; }
+  .scroll-blank { height:80px; }
+  .toc-inline {display:none;}
+  .toc-float { display:none; }
+}
+
+/* ── CornerActions visibility ──
+   ca-left is mobile-only floating buttons.
+   Reverse media query: visible by default, hidden on desktop (≥769px).
+   Matches 768px breakpoint in post.css mobile section. */
+@media (min-width:769px) { .ca-left { display:none; } }
+
+/* ── CornerButton / FloatingToc — prevent in-flow → fixed CLS ──
+   Their position:fixed lives in the async bundle (component styles → _id_.css).
+   Without these, the buttons/TOC render in-flow inside #app on the very first
+   layout (pushing the article up) and jump to the viewport when the async CSS
+   lands — same class of issue the cn-panel rules above guard against.
+   Keep in sync with CornerButton.astro / FloatingToc.astro. */
+.cb__btn {
+  position:fixed; bottom:30px; width:50px; min-height:50px; max-height:50px;
+  z-index:300; display:block; box-sizing:border-box;
+}
+.cb--right .cb__btn { right:30px; left:auto; }
+/* Back-to-top starts hidden (opacity 0) — mirror the async rule so it never
+   flashes visible at first paint. */
+.cb__btn.cb--btt { opacity:0; pointer-events:none; }
+.toc-float {
+  /* 默认隐藏（合并自原 :not(.visible) 规则）：初始无 .visible → 首帧不可见。
+     .toc-float.visible 恢复显示（见 FloatingToc.astro async 规则）。
+     [data-toc-mode]:not(.visible) 的 rail 半透明例外仍可覆盖（specificity 更高）。 */
+  opacity:0; pointer-events:none;
+  position:fixed; right:calc(10px + 2vw); top:calc(30px + 10vh);
+  z-index:1199; max-height:calc(70vh - 80px); box-sizing:border-box;
+}
+
+/* ── 文章导航返回链接（首帧）── */
+.nav-back, .back-link { font-size:0.9rem; display:inline-flex; align-items:center; gap:0.5rem; }
+
+/* ── 内联目录列表（首帧布局）── */
+.toc-inline .toc-list { list-style:none; padding:0; margin:0; }
+.toc-inline .toc-list li { margin:1px 0; }
+.toc-inline .toc-list li a { display:block; box-sizing:border-box; }
+.toc-inline .toc-list li .toc-text { --padding-h-base:10px; display:block; width:100%; padding:4px var(--padding-h-base); box-sizing:border-box; }
+.toc-inline .toc-list .toc-level-1 span { padding-left:var(--padding-h-base); }
+.toc-inline .toc-list .toc-level-2 span { padding-left:calc(8px + var(--padding-h-base)); }
+.toc-inline .toc-list .toc-level-3 span { padding-left:calc(16px + var(--padding-h-base)); }
+.toc-inline .toc-list .toc-level-4 span { padding-left:calc(24px + var(--padding-h-base)); }
+.toc-inline .toc-list .toc-level-5 span { padding-left:calc(32px + var(--padding-h-base)); }
+.toc-inline .toc-list .toc-level-6 span { padding-left:calc(40px + var(--padding-h-base)); }
+
+/* ── Markdown block geometry — images + diagrams ──
+   chronicle-markdown.css is linked asynchronously (media="print" → all). Until
+   it lands, an <img> has no max-width and renders at its natural size, dragging
+   the article to ~1000px and back when the sheet applies — CLS 0.44–0.49 on
+   posts with screenshots. Mirror only the layout declarations; the late sheet
+   then changes colour, not size. Keep in sync with chronicle-markdown.css §7
+   (Image Wrapper) and the Mermaid sheet. */
+.chr-md .md-image-container { display:block; width:100%; max-width:100%; margin:1em auto; text-align:center; }
+.chr-md .md-image-wrapper { display:block; max-width:100%; overflow:hidden; border-radius:8px; }
+.chr-md .md-image-wrapper .md-image { display:block; max-width:100%; height:auto; }
+/* Mermaid renders client-side: reserve the block's height so the diagram
+   replacing the empty container does not push the rest of the article down. */
+.chr-md .mermaid-container { min-height:240px; }

@@ -1,0 +1,42 @@
+{
+  "name": "create-chronicle-blog",
+  "version": "4.0.2",
+  "description": "Scaffold a Chronicle blog (Astro + local-first CMS) in seconds",
+  "type": "module",
+  "bin": {
+    "create-chronicle-blog": "./bin.mjs"
+  },
+  "files": [
+    "bin.mjs",
+    "lib.mjs",
+    "starter",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/scaffold.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "keywords": [
+    "astro",
+    "blog",
+    "cms",
+    "chronicle",
+    "scaffold",
+    "create"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vanvanhasnophi/chronicle.git",
+    "directory": "packages/create-chronicle-blog"
+  },
+  "homepage": "https://github.com/vanvanhasnophi/chronicle#readme",
+  "bugs": {
+    "url": "https://github.com/vanvanhasnophi/chronicle/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT"
+}
