@@ -93,6 +93,8 @@ const normalise = (html) =>
     // <picture> AVIF/WebP sources are an SSG-only optimisation
     .replace(/<source[^>]*>/g, '')
     .replace(/<\/?picture>/g, '')
+    // The site applies viewport-aware LCP hints; the CMS preview keeps images lazy.
+    .replace(/<img\b[^>]*>/g, (tag) => tag.replace(/\s+(?:fetchpriority|loading)="[^"]*"/g, ''))
     // mermaid toolbar exists only in the SSG CodeChunk
     .replace(/<div class="toolbar-divider"><\/div>/g, '')
     .replace(/<button[^>]*class="[^"]*mermaid-[^"]*"[^>]*>[\s\S]*?<\/button>/g, '')
