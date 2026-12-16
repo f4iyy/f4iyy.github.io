@@ -1,0 +1,14 @@
+---
+import { getCollection } from 'astro:content';
+import { CATEGORIES, type Category } from '../../../consts';
+import BlogList from '../../../layouts/BlogList.astro';
+
+export function getStaticPaths() {
+	return Object.keys(CATEGORIES).map((category) => ({ params: { category } }));
+}
+
+const category = Astro.params.category as Category;
+const posts = await getCollection('blog', ({ data }) => data.category === category);
+---
+
+<BlogList heading={CATEGORIES[category]} posts={posts} />

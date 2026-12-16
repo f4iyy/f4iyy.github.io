@@ -1,0 +1,198 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import StatList from '../../components/StatList.astro';
+import { SITE_TITLE } from '../../consts';
+import { formatDate, formatDuration, getActivations, getQsos } from '../../lib/sota';
+
+export async function getStaticPaths() {
+	const activations = await getActivations();
+	return activations.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { date, summit, hike, station, weather, cover, photos } = entry.data;
+const { Content } = await render(entry);
+const qsos = getQsos(entry);
+
+const unique = (values: string[]) => [...new Set(values.filter(Boolean))].join(', ') || '–';
+const keyFigures = [
+	{ label: 'Altitude', value: `${summit.altitude} m` },
+	{
+		label: 'Points',
+		value: summit.bonus ? `${summit.points} + ${summit.bonus} bonus` : summit.points,
+	},
+	{ label: 'QSO', value: qsos.length },
+	{ label: 'S2S', value: qsos.filter((qso) => qso.s2s).length },
+	{ label: 'Bandes', value: unique(qsos.map((qso) => qso.band)) },
+	{ label: 'Modes', value: unique(qsos.map((qso) => qso.mode)) },
+	...(summit.locator ? [{ label: 'Locator', value: summit.locator }] : []),
+];
+const hikeFigures = hike && [
+	{ label: 'Départ', value: hike.start },
+	{ label: 'Distance', value: `${hike.distance.toLocaleString('fr-FR')} km` },
+	{ label: 'Dénivelé positif', value: `${hike.ascent} m` },
+	{ label: 'Durée aller-retour', value: formatDuration(hike.duration) },
+];
+const stationFigures = [
+	{ label: 'Poste', value: station.rig },
+	{ label: 'Antenne', value: station.antenna },
+	{ label: 'Puissance', value: `${station.power.toLocaleString('fr-FR')} W` },
+];
+---
+
+<!doctype html>
+<html lang="fr">
+	<head>
+		<BaseHead
+			title={`${summit.name} (${summit.ref}) | ${SITE_TITLE}`}
+			description={`Activation SOTA de ${summit.name} (${summit.ref}), ${formatDate(date)}.`}
+			image={cover}
+		/>
+		<style>
+			.cover {
+				display: block;
+				width: 100%;
+				aspect-ratio: 2 / 1;
+				border-radius: 12px;
+				object-fit: cover;
+			}
+			.heading {
+				margin: 2rem 0 1.5rem;
+			}
+			h1 {
+				margin: 0;
+				font-size: 2.441em;
+			}
+			.heading p {
+				margin: 0;
+				color: rgb(var(--gray));
+			}
+			.heading .ref {
+				font-weight: 700;
+			}
+			h2 {
+				margin: 2.5rem 0 1rem;
+				font-size: 1.563em;
+			}
+			.photos {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+				gap: 1.5rem;
+			}
+			figure {
+				margin: 0;
+			}
+			figure img {
+				display: block;
+				width: 100%;
+			}
+			figcaption {
+				color: rgb(var(--gray));
+				font-size: 1rem;
+			}
+			.log {
+				overflow-x: auto;
+			}
+			table {
+				border-collapse: collapse;
+				font-size: 1rem;
+				white-space: nowrap;
+			}
+			th,
+			td {
+				padding: 0.4rem 0.75rem 0.4rem 0;
+				border-bottom: 1px solid rgb(var(--gray-light));
+				text-align: left;
+			}
+			thead th {
+				color: rgb(var(--gray));
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<article>
+				<Image class="cover" src={cover} width={1440} height={720} alt="" loading="eager" />
+				<div class="heading">
+					<p class="ref">{summit.ref}</p>
+					<h1>{summit.name}</h1>
+					<p>{[formatDate(date), weather].filter(Boolean).join(' · ')}</p>
+				</div>
+				<StatList items={keyFigures} />
+
+				{hikeFigures && (
+					<section>
+						<h2>Randonnée</h2>
+						<StatList items={hikeFigures} />
+					</section>
+				)}
+
+				<section>
+					<h2>Matériel</h2>
+					<StatList items={stationFigures} />
+				</section>
+
+				{entry.body?.trim() && (
+					<section>
+						<h2>Récit</h2>
+						<Content />
+					</section>
+				)}
+
+				{photos.length > 0 && (
+					<section>
+						<h2>Photos</h2>
+						<div class="photos">
+							{photos.map(({ src, caption }) => (
+								<figure>
+									<Image src={src} width={720} alt={caption} />
+									<figcaption>{caption}</figcaption>
+								</figure>
+							))}
+						</div>
+					</section>
+				)}
+
+				{qsos.length > 0 && (
+					<section>
+						<h2>Log</h2>
+						<div class="log" tabindex="0" role="region" aria-label="Log des QSO">
+							<table>
+								<thead>
+									<tr>
+										<th scope="col">UTC</th>
+										<th scope="col">Indicatif</th>
+										<th scope="col">Bande</th>
+										<th scope="col">Mode</th>
+										<th scope="col">RST env.</th>
+										<th scope="col">RST reçu</th>
+										<th scope="col">S2S</th>
+									</tr>
+								</thead>
+								<tbody>
+									{qsos.map((qso) => (
+										<tr>
+											<td>{qso.time}</td>
+											<th scope="row">{qso.call}</th>
+											<td>{qso.band}</td>
+											<td>{qso.mode}</td>
+											<td>{qso.rstSent}</td>
+											<td>{qso.rstReceived}</td>
+											<td>{qso.s2s}</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+						</div>
+					</section>
+				)}
+			</article>
+		</main>
+		<Footer />
+	</body>
+</html>
