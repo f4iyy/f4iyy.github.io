@@ -37,8 +37,8 @@ Schemas are in `src/content.config.ts`; site name, links and blog categories are
 ### Blog: `src/content/blog/<slug>.md`
 
 - Required: `title`, `description`, `category`, `pubDate`. Optional: `updatedDate`, `heroImage`.
-- `category` is a key of `CATEGORIES`: `antennas`, `aprs`, `3d-printing`. Adding a key there creates the menu entry and the category page.
-- The current posts are lorem ipsum placeholders with made-up dates.
+- `category` is a key of `CATEGORIES`: `antennas`, `aprs`, `3d-printing`. To add a category, add a key there. Its entry in the "Post" menu and its page only exist while at least one post uses it.
+- There are no posts yet. `.gitkeep` keeps the folder in git; delete it once there is a post.
 
 ### Friends: `src/content/friends.json`
 
@@ -91,18 +91,6 @@ Rules:
 - **Pushing publishes the site.** Commit or push only when the user asks.
 - The remote is `F4IYY/f4iyy.github.io`, and its default branch is `main`. The repository setting Pages → Source must be "GitHub Actions".
 - `site` in `astro.config.mjs` must match the published address.
-
-### First publication: not done yet (as of 2026-12-17)
-
-The local branch is `master` and shares no history with `origin/main`, which still holds an unmodified template. The workflow has never run on GitHub. When the user asks to publish:
-
-1. Commit the local work, after a successful `npm run build`.
-2. Keep the old template: push `origin/main` to a `chronicle-backup` branch.
-3. Join the histories without a force push: `git merge -s ours --allow-unrelated-histories origin/main -m "Replace the old template"`.
-4. Push to `main`. The user has to sign in to GitHub themselves.
-5. Check the Pages source setting, the Action run, then the live site.
-
-Once this is done, delete this subsection.
 
 ## References
 

@@ -91,7 +91,7 @@ const friends = (await getCollection('friends')).sort((a, b) =>
 			<ul>
 				{friends.map(({ data }) => (
 					<li>
-						<a href={data.url}>
+						<a href={data.url} target="_blank">
 							{data.avatar ? (
 								<Image src={data.avatar} width={128} height={128} alt="" />
 							) : (

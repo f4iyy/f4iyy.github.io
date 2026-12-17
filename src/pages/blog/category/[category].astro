@@ -2,9 +2,10 @@
 import { getCollection } from 'astro:content';
 import { CATEGORIES, type Category } from '../../../consts';
 import BlogList from '../../../layouts/BlogList.astro';
+import { getUsedCategories } from '../../../lib/blog';
 
-export function getStaticPaths() {
-	return Object.keys(CATEGORIES).map((category) => ({ params: { category } }));
+export async function getStaticPaths() {
+	return (await getUsedCategories()).map((category) => ({ params: { category } }));
 }
 
 const category = Astro.params.category as Category;
