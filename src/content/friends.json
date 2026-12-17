@@ -4,20 +4,20 @@
 		"name": "F4JTV",
 		"type": "operator",
 		"url": "https://github.com/F4JTV",
-		"description": "Radioamateur"
+		"description": "Ham radio operator"
 	},
 	{
 		"id": "f4hxn",
 		"name": "F4HXN",
 		"type": "operator",
 		"url": "https://www.f4hxn.fr/",
-		"description": "Radioamateur"
+		"description": "Ham radio operator"
 	},
 	{
 		"id": "f6khk",
 		"name": "F6KHK",
 		"type": "club",
 		"url": "https://www.f6khk.com/",
-		"description": "Radioclub"
+		"description": "Ham radio club"
 	}
 ]

@@ -1,0 +1,120 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import StatList from '../components/StatList.astro';
+import { SITE_TITLE } from '../consts';
+import { formatDate, getLog } from '../lib/sota';
+
+interface Props {
+	heading: string;
+	entries: CollectionEntry<'sota'>[];
+}
+
+const { heading, entries } = Astro.props;
+const activations = entries.map((entry) => ({
+	id: entry.id,
+	...entry.data,
+	total: entry.data.summit.points + entry.data.summit.bonus,
+	qsoCount: getLog(entry).qsos.length,
+}));
+const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+const stats = [
+	{ label: 'Activations', value: activations.length },
+	{ label: 'Unique summits', value: new Set(activations.map((a) => a.summit.ref)).size },
+	{ label: 'Points', value: sum(activations.map((a) => a.total)) },
+	{ label: 'QSOs', value: sum(activations.map((a) => a.qsoCount)) },
+];
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`${heading} | ${SITE_TITLE}`} description="My Summits on the Air activations." />
+		<style>
+			main {
+				width: 960px;
+			}
+			h1 {
+				margin-bottom: 1.5rem;
+				font-size: 2.441em;
+			}
+			ul {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+				gap: 1.5rem;
+				margin: 2rem 0 0;
+				padding: 0;
+				list-style: none;
+			}
+			li a {
+				display: block;
+				box-sizing: border-box;
+				height: 100%;
+				padding: 1.25rem;
+				border: 1px solid rgb(var(--gray-light));
+				border-radius: 12px;
+				background: white;
+				transition: border-color 0.2s ease;
+				color: inherit;
+				text-decoration: none;
+			}
+			li img {
+				display: block;
+				width: 100%;
+				margin-bottom: 0.75rem;
+				aspect-ratio: 3 / 2;
+				border-radius: 8px;
+				object-fit: cover;
+			}
+			h2 {
+				margin: 0;
+				font-size: 1.25rem;
+			}
+			li a:hover,
+			li a:focus-visible {
+				border-color: var(--accent);
+			}
+			a:hover h2 {
+				color: var(--accent);
+			}
+			li p {
+				margin: 0;
+				color: rgb(var(--gray));
+				font-size: 1rem;
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1>{heading}</h1>
+			{activations.length === 0 ? (
+				<p>No activations yet.</p>
+			) : (
+				<>
+					<StatList items={stats} />
+					<ul>
+						{activations.map(({ id, date, summit, cover, total, qsoCount }) => (
+							<li>
+								<a href={`/sota/${id}/`}>
+									{cover && <Image src={cover} width={720} height={480} alt="" />}
+									<h2>{summit.name}</h2>
+									<p>
+										{summit.ref} · {summit.altitude} m
+									</p>
+									<p>
+										{formatDate(date)} · {total} {total === 1 ? 'pt' : 'pts'} · {qsoCount} {qsoCount === 1 ? 'QSO' : 'QSOs'}
+									</p>
+								</a>
+							</li>
+						))}
+					</ul>
+				</>
+			)}
+		</main>
+		<Footer />
+	</body>
+</html>

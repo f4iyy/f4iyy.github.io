@@ -9,9 +9,9 @@ export const LINKEDIN_URL = 'https://fr.linkedin.com/in/leopoldvallauri';
 
 // Blog categories: the key is used in URLs and in each post's `category` field.
 export const CATEGORIES = {
-	antennes: 'Antennes',
+	antennas: 'Antennas',
 	aprs: 'APRS',
-	'impression-3d': 'Impression 3D',
+	'3d-printing': '3D printing',
 } as const;
 export type Category = keyof typeof CATEGORIES;
-export const ALL_POSTS_LABEL = 'Tous les articles';
+export const ALL_POSTS_LABEL = 'All posts';

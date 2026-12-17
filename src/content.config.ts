@@ -36,11 +36,12 @@ const friends = defineCollection({
 });
 
 const sota = defineCollection({
-	// One folder per activation: index.md, its photos and its ADIF log (.adi).
+	// One folder per activation: index.md (data, story and log table) and its photos.
 	loader: glob({ base: './src/content/sota', pattern: '*/index.md' }),
 	schema: ({ image }) =>
 		z.object({
 			date: z.coerce.date(),
+			callsign: z.string(),
 			summit: z.object({
 				ref: z
 					.string()
@@ -59,13 +60,15 @@ const sota = defineCollection({
 					duration: z.number().int(), // minutes, round trip
 				})
 				.optional(),
-			station: z.object({
-				rig: z.string(),
-				antenna: z.string(),
-				power: z.number(), // W
-			}),
+			station: z
+				.object({
+					rig: z.string(),
+					antenna: z.string(),
+					power: z.number(), // W
+				})
+				.optional(),
 			weather: z.string().optional(),
-			cover: image(),
+			cover: image().optional(),
 			photos: z.array(z.object({ src: image(), caption: z.string() })).default([]),
 		}),
 });

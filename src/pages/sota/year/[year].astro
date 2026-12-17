@@ -1,0 +1,16 @@
+---
+import SotaList from '../../../layouts/SotaList.astro';
+import { getActivations, getYear, getYears } from '../../../lib/sota';
+
+export async function getStaticPaths() {
+	const activations = await getActivations();
+	return getYears(activations).map((year) => ({
+		params: { year: String(year) },
+		props: { year, entries: activations.filter((entry) => getYear(entry) === year) },
+	}));
+}
+
+const { year, entries } = Astro.props;
+---
+
+<SotaList heading={`SOTA activations ${year}`} entries={entries} />

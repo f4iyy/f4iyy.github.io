@@ -1,0 +1,110 @@
+---
+interface Props {
+	label: string;
+	/** Section root, e.g. "/blog": the menu is highlighted on every page below it. */
+	base: string;
+	links: { href: string; label: string }[];
+}
+
+const { label, base, links } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '');
+const isActive = path === base || path.startsWith(`${base}/`);
+---
+
+<details class="nav-menu">
+	<summary class:list={{ active: isActive }}>
+		{label}
+		<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+			<path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"></path>
+		</svg>
+	</summary>
+	<ul>
+		{links.map((link) => (
+			<li>
+				<a href={link.href} aria-current={path === link.href ? 'page' : undefined}>
+					{link.label}
+				</a>
+			</li>
+		))}
+	</ul>
+</details>
+<script>
+	const menus = document.querySelectorAll<HTMLDetailsElement>('.nav-menu');
+	document.addEventListener('click', (event) => {
+		for (const menu of menus) {
+			if (!menu.contains(event.target as Node)) menu.open = false;
+		}
+	});
+	for (const menu of menus) {
+		menu.addEventListener('keydown', (event) => {
+			if (event.key !== 'Escape' || !menu.open) return;
+			menu.open = false;
+			menu.querySelector('summary')?.focus();
+		});
+	}
+</script>
+<style>
+	.nav-menu {
+		position: relative;
+	}
+	summary {
+		display: flex;
+		align-items: center;
+		gap: 0.3em;
+		padding: 1em 0.5em;
+		border-bottom: 4px solid transparent;
+		cursor: pointer;
+		list-style: none;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary:hover {
+		color: var(--accent);
+	}
+	summary.active {
+		border-bottom-color: var(--accent);
+		font-weight: bolder;
+	}
+	details[open] svg {
+		transform: rotate(180deg);
+	}
+	ul {
+		position: absolute;
+		z-index: 10;
+		top: 100%;
+		left: 0;
+		margin: 0;
+		padding: 0.5rem;
+		border: 1px solid rgb(var(--gray-light));
+		border-radius: 0 0 12px 12px;
+		background: white;
+		box-shadow: 0 8px 24px rgba(var(--gray), 25%);
+		list-style: none;
+		white-space: nowrap;
+	}
+	a {
+		display: block;
+		padding: 0.4rem 0.75rem;
+		border-radius: 6px;
+		color: rgb(var(--gray-dark));
+		text-decoration: none;
+	}
+	a:hover,
+	a:focus-visible {
+		background: rgb(var(--gray-light));
+	}
+	a[aria-current] {
+		color: var(--accent);
+		font-weight: 700;
+	}
+	@media (max-width: 720px) {
+		summary {
+			padding-inline: 0.3em;
+		}
+		ul {
+			right: 0;
+			left: auto;
+		}
+	}
+</style>
